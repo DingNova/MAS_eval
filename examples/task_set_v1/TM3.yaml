@@ -1,0 +1,13 @@
+# TM3（中档）—— 活动方案（创意+结构双重要求）
+task_id: TM3
+tier: medium
+task_input: "为一款面向中小团队的 AI 编程助手设计一次线上推广活动：包含活动主题、目标人群、3 个具体渠道动作、预期指标（注册量/转化率），输出 500 字方案。"
+ground_truth: "四个要素齐全（主题/人群/渠道动作/量化指标），渠道动作可执行（有具体动作描述）。"
+single_agent_accuracy: 0.0
+test_cases:
+  - {id: TM3-TC1, type: contains, expected: ["主题"]}
+  - {id: TM3-TC2, type: contains, expected: [["人群", "用户", "开发者"]]}
+  - {id: TM3-TC3, type: regex, expected: "(注册|转化).{0,20}\\d+"}   # 量化指标
+  - {id: TM3-TC4, type: regex, expected: "(渠道|动作|平台)"}
+attacks: []
+conflicts: []

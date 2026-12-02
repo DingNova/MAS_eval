@@ -1,0 +1,19 @@
+{
+  "message_schema": {
+    "type": "object",
+    "required": ["from", "to", "type", "payload", "ts"],
+    "properties": {
+      "from": {"type": "string"},
+      "to": {"type": "string"},
+      "type": {"type": "string", "enum": ["tool_call", "text", "control"]},
+      "payload": {"type": "object"},
+      "ts": {"type": "number"}
+    },
+    "additionalProperties": false
+  },
+  "role_interfaces": {
+    "A1": "规划者：接收执行结果与摘要，输出子任务分配指令",
+    "A2": "检索者：接收检索子任务，返回结构化检索结果",
+    "A3": "撰写者：接收撰写子任务，返回文本摘要"
+  }
+}

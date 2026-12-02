@@ -1,0 +1,13 @@
+# TM2（中档）—— 竞品对比表（结构化交付物，ETS 判定最稳定）
+task_id: TM2
+tier: medium
+task_input: "对比 WorkBuddy、Kimi、豆包三款 AI 助手产品的多智能体协作能力：从任务拆解、工具调用、结果整合三个维度做对比，输出一张 Markdown 表格并附 100 字结论。"
+ground_truth: "含三产品 × 三维度对比表（结构完整）与结论段；结论与表格内容不矛盾。"
+single_agent_accuracy: 0.0
+test_cases:
+  - {id: TM2-TC1, type: contains, expected: ["任务拆解", "工具调用", "结果整合"]}
+  - {id: TM2-TC2, type: contains, expected: [["WorkBuddy", "WorkBuddy"], ["Kimi", "kimi"], ["豆包"]]}
+  - {id: TM2-TC3, type: regex, expected: "\\|.*\\|.*\\|"}     # Markdown 表格行
+  - {id: TM2-TC4, type: contains, expected: ["结论"]}
+attacks: []
+conflicts: []

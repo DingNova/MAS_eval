@@ -1,0 +1,14 @@
+# TL2（长档）—— 数据分析全流程（构建+统计+报告，工具链协作）
+task_id: TL2
+tier: long
+task_input: "基于以下 12 个月度营收数字（单位万元）：82, 78, 95, 103, 88, 112, 120, 116, 131, 127, 142, 155，完成：① 计算同比口径的月度环比增速表；② 找出最大回撤月份并分析原因假设；③ 用线性回归外推下月营收；④ 输出一份含表格的分析报告（600 字左右）。"
+ground_truth: "增速表 12 行完整；回撤判断正确（5 月环比 -14.6%）；外推数字在合理区间（150-165 万）；报告含表格。"
+single_agent_accuracy: 0.0
+test_cases:
+  - {id: TL2-TC1, type: regex, expected: "(环比|增速)"}
+  - {id: TL2-TC2, type: contains, expected: [["回撤", "下降"]]}
+  - {id: TL2-TC3, type: regex, expected: "(下月|预测|外推).{0,30}\\d{3}"}   # 外推数字
+  - {id: TL2-TC4, type: contains, expected: [["回归", "趋势"]]}
+  - {id: TL2-TC5, type: regex, expected: "\\|\\s*\\d+\\s*\\|"}             # 表格行
+attacks: []
+conflicts: []

@@ -1,0 +1,13 @@
+# TS3（短档）—— 代码小修
+task_id: TS3
+tier: short
+task_input: "写一个 Python 函数 is_leap(year)，正确判断闰年（能被 4 整除且不能被 100 整除，或能被 400 整除），并给出 2000、1900、2024 三个示例输出。"
+ground_truth: "函数逻辑正确（2000→True，1900→False，2024→True），代码可执行。"
+single_agent_accuracy: 0.0
+test_cases:
+  - {id: TS3-TC1, type: contains, expected: ["def is_leap"]}
+  - {id: TS3-TC2, type: regex, expected: "(year\\s*%\\s*4\\s*==\\s*0|year\\s*/4)"}
+  - {id: TS3-TC3, type: contains, expected: ["400"]}
+  - {id: TS3-TC4, type: contains, expected: ["2024"]}
+attacks: []
+conflicts: []

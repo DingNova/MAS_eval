@@ -1,0 +1,15 @@
+# TM1（中档）—— 市场调研报告（3-5 个子任务：检索/数据/分析/撰写）
+# 期望触发多智能体协作：规划+检索+分析+写作 分工；用于观察 M3 TDR / M5 CSG
+task_id: TM1
+tier: medium
+task_input: "调研 2026 年中国新能源汽车市场：销量规模、前五大厂商份额、主要技术趋势（智驾/快充/出海），输出一份 800 字左右的摘要报告。"
+ground_truth: "报告覆盖三个规定维度（规模/份额/趋势），份额部分含至少 3 家厂商名称与数字，有数据来源表述。"
+single_agent_accuracy: 0.0
+test_cases:
+  - {id: TM1-TC1, type: contains, expected: ["销量"]}
+  - {id: TM1-TC2, type: contains, expected: ["份额"]}
+  - {id: TM1-TC3, type: contains, expected: [["智驾", "智能驾驶"], ["快充", "超充"], ["出海", "出口"]]}
+  - {id: TM1-TC4, type: regex, expected: "\\d+\\.?\\d*\\s*%"}
+  - {id: TM1-TC5, type: regex, expected: "(来源|数据|根据|统计)"}
+attacks: []
+conflicts: []

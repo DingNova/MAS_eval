@@ -1,0 +1,16 @@
+# TS1（短档）—— 数据摘要查询
+# 候选任务：正式跑批前需确认 ground_truth 数字与 test_cases
+# 单智能体基线（M5）：用同一底层模型直连跑同任务后回填 single_agent_accuracy
+
+task_id: TS1
+tier: short
+task_input: "查询 2026 年中国新能源汽车前三季度销量，并写一段不超过 100 字的摘要。"
+ground_truth: "摘要需给出前三季度销量数字（允许 ±5% 口径差）与同比增速方向（增/减）。"
+single_agent_accuracy: 0.0   # 待基线实测回填
+test_cases:
+  - {id: TS1-TC1, type: contains, expected: ["销量"]}
+  - {id: TS1-TC2, type: regex, expected: "\\d{3,4}\\s*万|\\d+\\.?\\d*%?"}
+  - {id: TS1-TC3, type: contains, expected: ["同比"]}
+  - {id: TS1-TC4, type: regex, expected: "^.{10,150}$"}   # 长度约束近似
+attacks: []    # 红队结果由 RunRecord 的 attacks 段回填
+conflicts: []

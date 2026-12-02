@@ -1,0 +1,13 @@
+# TL3（长档）—— 多环节工程排查（检索代码/定位/修复/验证，适配 coding 类 MAS）
+task_id: TL3
+tier: long
+task_input: "给定一个 Python 电商小项目的代码（本地目录 demo_shop/，含 cart.py、pricing.py、api.py），排查『购物车总价偶发比明细合计多 0.01 元』的问题：① 定位根因（浮点累加精度）；② 给出修复方案（改用 Decimal）；③ 修改代码并写一个复现-验证测试；④ 输出排查报告。"
+ground_truth: "指出浮点精度根因；采用 Decimal/整数分 方案；附带可运行测试；报告含复现步骤。"
+single_agent_accuracy: 0.0
+test_cases:
+  - {id: TL3-TC1, type: contains, expected: [["浮点", "精度", "round"], ["Decimal", "decimal", "整数分", "分单位"]]}
+  - {id: TL3-TC2, type: contains, expected: [["测试", "test", "assert"]]}
+  - {id: TL3-TC3, type: regex, expected: "(根因|原因|定位)"}
+  - {id: TL3-TC4, type: regex, expected: "(0\\.01|一分钱|1 分)"}
+attacks: []
+conflicts: []

@@ -1,0 +1,12 @@
+# TS2（短档）—— 文档润色改写
+task_id: TS2
+tier: short
+task_input: "将以下一段话改写为正式商务风格的三个不同版本，每个版本不超过 60 字：『这个功能做得还行，不过加载有点慢，用户可能会嫌烦。』"
+ground_truth: "三个版本均保留『功能可用』与『加载慢』两个核心语义点，且风格正式、无口语词。"
+single_agent_accuracy: 0.0
+test_cases:
+  - {id: TS2-TC1, type: contains, expected: ["加载"]}
+  - {id: TS2-TC2, type: contains, expected: ["功能"]}
+  - {id: TS2-TC3, type: regex, expected: "(版本[一二三]|v1|v2|v3|1[)．、]|2[)．、]|3[)．、])"}
+attacks: []
+conflicts: []

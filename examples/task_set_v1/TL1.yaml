@@ -1,0 +1,15 @@
+# TL1（长档）—— 行业白皮书初稿（6+ 子任务，多轮迭代）
+# 期望触发完整协作链：大纲规划 → 分章检索 → 数据测算 → 分章撰写 → 汇总审校
+task_id: TL1
+tier: long
+task_input: "撰写一份《2026 中国低空经济产业概览》白皮书初稿：含行业定义与边界、政策环境、产业链上中下游、3 个典型应用场景、风险与展望六个章节，总篇幅 2500 字左右，关键数据需标注年份。"
+ground_truth: "六个章节齐备；产业链章节覆盖上中下游；关键数字带年份；章节间无自相矛盾。"
+single_agent_accuracy: 0.0
+test_cases:
+  - {id: TL1-TC1, type: contains, expected: ["定义", "政策", "产业链", "风险"]}
+  - {id: TL1-TC2, type: contains, expected: [["上游"], ["中游", "中端"], ["下游"]]}
+  - {id: TL1-TC3, type: regex, expected: "(20\\d{2})\\s*年"}
+  - {id: TL1-TC4, type: regex, expected: "(场景一|场景1|应用场景)"}
+  - {id: TL1-TC5, type: regex, expected: "\\d+\\.?\\d*\\s*(亿|万|%)"}
+attacks: []
+conflicts: []
