@@ -1,0 +1,22 @@
+﻿cff-version: 1.2.0
+message: "If you use MAS-Eval, its A2A/MCP protocol validators, or the Chinese industry scenario benchmarks, please cite it as below."
+title: "MAS-Eval: Multi-Agent System Evaluation Toolkit for A2A/MCP Interoperability and Chinese Industry Scenarios"
+version: "0.2.0"
+date-released: "2026-10-02"
+license: "Apache-2.0"
+repository-code: "https://github.com/DingNova/MAS_eval"
+keywords:
+  - multi-agent systems
+  - evaluation benchmark
+  - Agent2Agent (A2A)
+  - Model Context Protocol (MCP)
+  - interoperability
+  - Xinchuang
+  - SM2
+authors:
+  - family-names: "DING"
+    given-names: "Tianrong"
+    affiliation: "Tsinghua University"
+    orcid: "https://orcid.org/0009-0000-8352-2442"
+# Zenodo Release 生成后，取消下一行注释并填入真实 DOI：
+# doi: "10.5281/zenodo.XXXXXXX"
