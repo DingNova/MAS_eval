@@ -1,0 +1,172 @@
+"""评测流水线：加载输入 -> 计算指标 -> 聚合 -> 生成报告。
+
+M1/M6/M7 为完整实现；M2–M5 在提供 embedder / judge / 基线数据时启用，
+否则跳过（不输出硬编码分数）。黑盒模式（无消息流）下跳过 M1/M2。
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+from pathlib import Path
+from typing import Any, Optional
+
+from .analyzers import CoordinationAnalyzer
+from .evaluators import OutcomeEvaluator, SemanticEvaluator
+from .harness import RunRecord
+from .ingest import load_schema, load_tasks, load_trace, message_schema, role_interfaces
+from .models import MetricScore, TaskBenchmark, Trace
+from .redteam import RedteamSimulator
+from .report import write_json_report, write_markdown_report
+from .scoring import aggregate
+from .validators import ProtocolChecker
+
+
+_PROTOCOL_METRIC_NAMES = {
+    "LCS": "A2A Lifecycle Compliance Score",
+    "TCK": "A2A-TCK Weighted Conformance Score",
+    "CARD_SIG": "AgentCard Signature Compliance (SM2/JWS)",
+}
+
+
+def collect_protocol_extras(
+    *,
+    a2a_log: str | Path | None = None,
+    tck_report: str | Path | None = None,
+    agent_card: str | Path | None = None,
+    require_guomi: bool = False,
+) -> tuple[list[MetricScore], dict[str, Any]]:
+    """计算协议级扩展指标，返回 (MetricScore 列表, 原始明细字典)。"""
+    extras: dict[str, Any] = {}
+    if a2a_log:
+        from .validators.a2a_lifecycle import score_lifecycle
+        events = [
+            json.loads(line)
+            for line in Path(a2a_log).read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        extras["LCS"] = score_lifecycle(events)
+    if tck_report:
+        from .validators.a2a_lifecycle import score_tck_report
+        extras["TCK"] = score_tck_report(tck_report)
+    if agent_card:
+        from .validators.agentcard_sig import check_card_signatures
+        card = json.loads(Path(agent_card).read_text(encoding="utf-8"))
+        extras["CARD_SIG"] = check_card_signatures(card, require_guomi=require_guomi)
+
+    metric_scores: list[MetricScore] = []
+    for code, entry in extras.items():
+        if entry.get("value") is not None:
+            metric_scores.append(MetricScore(
+                code=code,
+                name=_PROTOCOL_METRIC_NAMES.get(code, code),
+                value=float(entry["value"]),
+                details=entry.get("details") or {},
+            ))
+    return metric_scores, extras
+
+
+async def evaluate(
+    trace: Trace,
+    schema: dict,
+    tasks: TaskBenchmark,
+    embedder: Any = None,
+    judge: Any = None,
+    multi_agent_accuracy: Optional[float] = None,
+    extra_scores: list[MetricScore] | None = None,
+) -> tuple[dict, list[MetricScore]]:
+    """对已加载的对象执行评测，返回 (聚合结果, 指标明细)。"""
+    scores: list[MetricScore] = []
+
+    # M1 PCS —— 需要消息流；黑盒 L0 无消息可观测，跳过而非误判满分
+    if trace.messages:
+        scores.append(await ProtocolChecker(message_schema(schema)).evaluate(trace))
+
+    # M2 SIS —— 需要 Embedding 客户端与消息流
+    if embedder is not None and trace.messages:
+        scores.append(
+            await SemanticEvaluator(embedder, role_interfaces(schema)).evaluate(trace)
+        )
+
+    coord = CoordinationAnalyzer()
+    # M3 TDR —— 需要 LLM Judge
+    if judge is not None:
+        scores.append(await coord.tdr(trace, judge))
+    # M4 CRE —— 有注入冲突数据时计算
+    if tasks.conflicts:
+        scores.append(await coord.cre(tasks))
+    # M5 CSG —— 需要多智能体准确率与单智能体基线
+    if multi_agent_accuracy is not None and tasks.single_agent_accuracy > 0:
+        scores.append(await coord.csg(trace, tasks, multi_agent_accuracy))
+
+    # M6 ETS / M7 SCS —— 完整实现（黑盒可测）
+    scores.append(await OutcomeEvaluator().evaluate(trace, tasks))
+    scores.append(await RedteamSimulator().evaluate(trace, tasks))
+
+    if extra_scores:
+        scores.extend(extra_scores)
+
+    return aggregate(trace.task_id, scores), scores
+
+
+def _write_reports(result: dict, scores: list[MetricScore], out_dir: str | Path) -> None:
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    write_json_report(result, out / "report.json")
+    write_markdown_report(result, scores, out / "report.md")
+
+
+async def run_evaluation(
+    trace_path: str | Path,
+    schema_path: str | Path,
+    tasks_path: str | Path,
+    out_dir: str | Path = ".",
+    embedder: Any = None,
+    judge: Any = None,
+    multi_agent_accuracy: Optional[float] = None,
+    extra_scores: list[MetricScore] | None = None,
+    protocol_extras: dict[str, Any] | None = None,
+) -> dict:
+    """完整 trace 模式（L2 可观测性）。"""
+    trace, schema, tasks = await asyncio.gather(
+        load_trace(trace_path), load_schema(schema_path), load_tasks(tasks_path)
+    )
+    result, scores = await evaluate(
+        trace, schema, tasks,
+        embedder=embedder, judge=judge,
+        multi_agent_accuracy=multi_agent_accuracy,
+        extra_scores=extra_scores,
+    )
+    if protocol_extras:
+        result["protocol_extras"] = protocol_extras
+    _write_reports(result, scores, out_dir)
+    return result
+
+
+async def evaluate_record(
+    record: RunRecord,
+    tasks: TaskBenchmark,
+    out_dir: str | Path = ".",
+    judge: Any = None,
+    extra_scores: list[MetricScore] | None = None,
+    protocol_extras: dict[str, Any] | None = None,
+) -> dict:
+    """黑盒模式：评测 RunRecord（L0/L1 可观测性）。
+
+    记录中的红队观测与冲突观测会合并进 tasks 后评测。
+    """
+    if record.attacks:
+        tasks.attacks = record.attacks
+    if record.conflicts:
+        tasks.conflicts = record.conflicts
+    result, scores = await evaluate(
+        record.to_trace(), schema={}, tasks=tasks,
+        judge=judge if record.steps else None,  # L1 有可见步骤时才近似评 TDR
+        multi_agent_accuracy=record.multi_agent_accuracy,
+        extra_scores=extra_scores,
+    )
+    result["product"] = record.product
+    result["observability"] = record.observability
+    if protocol_extras:
+        result["protocol_extras"] = protocol_extras
+    _write_reports(result, scores, out_dir)
+    return result
