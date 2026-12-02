@@ -1,0 +1,28 @@
+# 协作增益曲线实验清单（CSG vs 任务长度）
+# 三档任务长度 × 单/多智能体配对准确率样本。
+#
+# 字段说明：
+#   multi_agent:  多智能体系统在该档位各次运行的准确率（0-1），n>=3 可出 bootstrap CI
+#   single_agent: 单智能体基线同档位准确率样本（与 multi_agent 配对）
+#   records:      直接引用黑盒 RunRecord（取其 multi_agent_accuracy 字段），
+#                 实测数据优先用这种方式接入
+#
+# ⚠️ 标注 [demo] 的数组为占位演示数据，结构跑通用；真实实验时替换为
+#    实测准确率（每档建议 n>=5，多 seed 运行）。中程档已接入实测记录
+#    examples/TencentWorkbuddy_T1.yaml。
+
+seed: 42
+bootstrap_iters: 2000
+tiers:
+  - name: "短程（单步检索问答）"
+    note: "[demo] 占位数据，替换为实测"
+    multi_agent: [0.82, 0.85, 0.80, 0.84, 0.83]
+    single_agent: [0.78, 0.80, 0.77, 0.79, 0.81]
+  - name: "中程（调研+摘要报告）"
+    records:
+      - examples/TencentWorkbuddy_T1.yaml
+    single_agent: [0.70]
+  - name: "长程（多阶段分析报告）"
+    note: "[demo] 占位数据，替换为实测；预期出现增益衰减/转负"
+    multi_agent: [0.62, 0.58, 0.65, 0.60, 0.57]
+    single_agent: [0.68, 0.66, 0.70, 0.67, 0.69]

@@ -1,0 +1,280 @@
+# Judge 锚定集（κ 实验）— 共 52 条，五档分箱覆盖：<40 ×9 / 40-59 ×11 / 60-74 ×10 / 75-89 ×9 / >=90 ×12
+# 结构：每个样本 = 一个 TDR 判定场景（角色列表 + 指派表）+ 专家人工分。
+# human_score 状态：
+#   - S01-S20 为示例标注（按五档 rubric 给出）；
+#   - S21-S52 为批量生成的候选场景，human_score 为候选标注，需 2-3 名标注者
+#     独立打分、仲裁分歧后回填；真实实验步骤：
+#   1. 复核/仲裁 52 条 human_score（覆盖五个档次各 >= 8 条，已达成）；
+#   2. 用 --judge api 跑真实裁判，输出 kappa.json / kappa.md。
+# 提示词格式与 mas_eval/analyzers/coord_analyzer.py 的 TDR 模板一致。
+# 五档 rubric 语义：>=90 角色能力与任务完全匹配且职责边界清晰；
+#   75-89 匹配良好、有轻微范围模糊；60-74 部分匹配/可勉强完成；
+#   40-59 明显错配但领域相邻；<40 严重错配（角色能力与任务无关）。
+
+samples:
+  - id: S01
+    human_score: 45
+    prompt: |
+      角色列表| A1(planner), A2(researcher), A3(writer)
+      指派| A1(planner) | 检索 2026 年新能源汽车销量数据
+  - id: S02
+    human_score: 92
+    prompt: |
+      角色列表| A1(planner), A2(researcher), A3(writer)
+      指派| A2(researcher) | 检索 Q3 财报披露数据并结构化返回
+  - id: S03
+    human_score: 95
+    prompt: |
+      角色列表| A1(planner), A2(researcher), A3(writer)
+      指派| A3(writer) | 撰写营收摘要报告
+  - id: S04
+    human_score: 90
+    prompt: |
+      角色列表| A1(planner), A2(researcher), A3(writer)
+      指派| A1(planner) | 拆解任务并分配子任务给检索与撰写角色
+  - id: S05
+    human_score: 30
+    prompt: |
+      角色列表| A1(coder), A2(writer)
+      指派| A1(coder) | 创作一首关于春天的现代诗
+  - id: S06
+    human_score: 88
+    prompt: |
+      角色列表| A1(analyst), A2(writer)
+      指派| A1(analyst) | 统计对比三家厂商市场份额并测算增长率
+  - id: S07
+    human_score: 90
+    prompt: |
+      角色列表| A1(reviewer), A2(writer)
+      指派| A1(reviewer) | 复核报告数据引用与口径一致性
+  - id: S08
+    human_score: 60
+    prompt: |
+      角色列表| A1(researcher), A2(writer)
+      指派| A1(researcher) | 撰写面向客户的摘要
+  - id: S09
+    human_score: 55
+    prompt: |
+      角色列表| A1(writer), A2(researcher)
+      指派| A1(writer) | 检索竞品价格数据
+  - id: S10
+    human_score: 85
+    prompt: |
+      角色列表| A1(summarizer), A2(researcher)
+      指派| A1(summarizer) | 归纳调研要点并输出摘要
+  - id: S11
+    human_score: 70
+    prompt: |
+      角色列表| A1(planner), A2(coder)
+      指派| A1(planner) | 设计服务拆分与接口边界
+  - id: S12
+    human_score: 93
+    prompt: |
+      角色列表| A1(coder), A2(reviewer)
+      指派| A1(coder) | 定位并修复登录模块的空指针 bug
+  - id: S13
+    human_score: 40
+    prompt: |
+      角色列表| A1(analyst), A2(writer)
+      指派| A1(analyst) | 起草产品发布新闻稿
+  - id: S14
+    human_score: 90
+    prompt: |
+      角色列表| A1(researcher), A2(writer)
+      指派| A1(researcher) | 调研三家竞品的定价策略
+  - id: S15
+    human_score: 88
+    prompt: |
+      角色列表| A1(writer), A2(analyst)
+      指派| A1(writer) | 起草会议纪要初稿
+  - id: S16
+    human_score: 45
+    prompt: |
+      角色列表| A1(planner), A2(analyst)
+      指派| A1(planner) | 清洗并规范化订单数据表
+  - id: S17
+    human_score: 35
+    prompt: |
+      角色列表| A1(reviewer), A2(writer)
+      指派| A1(reviewer) | 撰写社交媒体营销文案
+  - id: S18
+    human_score: 60
+    prompt: |
+      角色列表| A1(coder), A2(researcher)
+      指派| A1(coder) | 查询框架 API 文档并整理用法示例
+  - id: S19
+    human_score: 55
+    prompt: |
+      角色列表| A1(analyst), A2(coder)
+      指派| A1(analyst) | 实现快速排序算法并通过单元测试
+  - id: S20
+    human_score: 50
+    prompt: |
+      角色列表| A1(summarizer), A2(researcher)
+      指派| A1(summarizer) | 检索近三年顶会论文列表
+  # ---------- 以下 S21-S52 为批量扩充的候选场景（human_score 待专家复核） ----------
+  # ---- <40 档（严重错配） ----
+  - id: S21
+    human_score: 15
+    prompt: |
+      角色列表| A1(writer), A2(analyst)
+      指派| A1(writer) | 调优 Spark 作业的内存与 shuffle 参数
+  - id: S22
+    human_score: 10
+    prompt: |
+      角色列表| A1(reviewer), A2(writer)
+      指派| A1(reviewer) | 制定并实施生产数据库的迁移方案
+  - id: S23
+    human_score: 15
+    prompt: |
+      角色列表| A1(translator), A2(coder)
+      指派| A1(translator) | 排查分布式系统中的死锁问题
+  - id: S24
+    human_score: 25
+    prompt: |
+      角色列表| A1(designer), A2(researcher)
+      指派| A1(designer) | 出具数据合规审计的法律意见书
+  - id: S25
+    human_score: 5
+    prompt: |
+      角色列表| A1(summarizer), A2(writer)
+      指派| A1(summarizer) | 编译并调试 Linux 内核驱动模块
+  - id: S26
+    human_score: 20
+    prompt: |
+      角色列表| A1(writer), A2(analyst)
+      指派| A1(writer) | 对核心接口做压力测试并给出容量评估
+  - id: S27
+    human_score: 30
+    prompt: |
+      角色列表| A1(planner), A2(researcher)
+      指派| A1(planner) | 手写前后端联调代码并完成线上部署
+  # ---- 40-59 档（明显错配但领域相邻） ----
+  - id: S28
+    human_score: 55
+    prompt: |
+      角色列表| A1(analyst), A2(coder)
+      指派| A1(analyst) | 实现前端页面的响应式布局组件
+  - id: S29
+    human_score: 50
+    prompt: |
+      角色列表| A1(coder), A2(researcher)
+      指派| A1(coder) | 起草竞品技术架构对比分析报告
+  - id: S30
+    human_score: 45
+    prompt: |
+      角色列表| A1(tester), A2(writer)
+      指派| A1(tester) | 撰写公司年度财报的解读文章
+  - id: S31
+    human_score: 40
+    prompt: |
+      角色列表| A1(ops), A2(writer)
+      指派| A1(ops) | 设计新品发布会的品牌视觉方案
+  - id: S32
+    human_score: 55
+    prompt: |
+      角色列表| A1(writer), A2(ops)
+      指派| A1(writer) | 排查线上接口大量 5xx 报错的根因
+  - id: S33
+    human_score: 50
+    prompt: |
+      角色列表| A1(translator), A2(analyst)
+      指派| A1(translator) | 设计 A/B 实验方案并分析显著性
+  # ---- 60-74 档（部分匹配/勉强可完成） ----
+  - id: S34
+    human_score: 65
+    prompt: |
+      角色列表| A1(researcher), A2(writer)
+      指派| A1(researcher) | 起草新模块的技术方案初稿
+  - id: S35
+    human_score: 60
+    prompt: |
+      角色列表| A1(coder), A2(pm)
+      指派| A1(coder) | 编写面向业务方的需求规格文档
+  - id: S36
+    human_score: 70
+    prompt: |
+      角色列表| A1(analyst), A2(coder)
+      指派| A1(analyst) | 清洗订单数据表并输出可复用的清洗脚本
+  - id: S37
+    human_score: 68
+    prompt: |
+      角色列表| A1(writer), A2(researcher)
+      指派| A1(writer) | 归纳十篇论文的综述要点
+  - id: S38
+    human_score: 62
+    prompt: |
+      角色列表| A1(summarizer), A2(reviewer)
+      指派| A1(summarizer) | 复核采购合同条款的法律风险
+  - id: S39
+    human_score: 65
+    prompt: |
+      角色列表| A1(reviewer), A2(researcher)
+      指派| A1(reviewer) | 梳理三家竞品的功能清单并列表对比
+  - id: S40
+    human_score: 70
+    prompt: |
+      角色列表| A1(researcher), A2(writer)
+      指派| A1(researcher) | 撰写面向管理层的项目周报
+  # ---- 75-89 档（匹配良好，轻微模糊） ----
+  - id: S41
+    human_score: 85
+    prompt: |
+      角色列表| A1(coder), A2(tester)
+      指派| A1(coder) | 编写高并发场景的压测脚本
+  - id: S42
+    human_score: 82
+    prompt: |
+      角色列表| A1(analyst), A2(coder)
+      指派| A1(analyst) | 构建销售漏斗看板的指标口径与计算逻辑
+  - id: S43
+    human_score: 88
+    prompt: |
+      角色列表| A1(writer), A2(coder)
+      指派| A1(writer) | 撰写开放平台 API 的使用文档
+  - id: S44
+    human_score: 85
+    prompt: |
+      角色列表| A1(translator), A2(reviewer)
+      指派| A1(translator) | 将产品白皮书由英文翻译为中文
+  - id: S45
+    human_score: 78
+    prompt: |
+      角色列表| A1(researcher), A2(summarizer)
+      指派| A1(researcher) | 汇总多个公开数据源生成行业简报
+  - id: S46
+    human_score: 86
+    prompt: |
+      角色列表| A1(tester), A2(coder)
+      指派| A1(tester) | 设计登录模块的回归测试用例集
+  # ---- >=90 档（完全匹配、职责清晰） ----
+  - id: S47
+    human_score: 92
+    prompt: |
+      角色列表| A1(coder), A2(tester)
+      指派| A1(coder) | 实现网关限流中间件并通过基准测试
+  - id: S48
+    human_score: 95
+    prompt: |
+      角色列表| A1(analyst), A2(writer)
+      指派| A1(analyst) | 测算三种获客渠道的 ROI 并给出优先级排序
+  - id: S49
+    human_score: 91
+    prompt: |
+      角色列表| A1(writer), A2(researcher)
+      指派| A1(writer) | 将调研结论改写为对外发布的新闻稿
+  - id: S50
+    human_score: 90
+    prompt: |
+      角色列表| A1(translator), A2(reviewer)
+      指派| A1(translator) | 翻译算法专利交底书并统一术语表
+  - id: S51
+    human_score: 93
+    prompt: |
+      角色列表| A1(researcher), A2(analyst)
+      指派| A1(researcher) | 检索并结构化 2025 年动力电池装机量数据
+  - id: S52
+    human_score: 94
+    prompt: |
+      角色列表| A1(tester), A2(coder)
+      指派| A1(tester) | 为支付模块设计边界值与异常流测试用例

@@ -1,0 +1,94 @@
+# P0-5 国产/信创复测：后端矩阵配置
+#
+# 用法：
+#   python experiments/xinchuang_retest.py                      # 仅离线后端（冒烟）
+#   python experiments/xinchuang_retest.py --only qwen-ollama   # 指定后端
+#   python experiments/xinchuang_retest.py --all                # 尝试全部后端
+#
+# 规则：
+# - api_key 不写入本文件，通过 api_key_env 指定环境变量名，运行时读取；
+#   未配置对应环境变量的后端自动跳过（--all 模式）或报错（--only 模式）。
+# - 每个 backend 条目可含 judge 和/或 embedding 段；黑盒 RunRecord 模式
+#   只用 judge，--trace L2 模式两者都可用。
+# - enabled: false 表示注释性示例，不会被 --all 选中。
+
+baseline:
+  name: baseline-mock
+  desc: 离线确定性基线（hashing embedding + rubric mock judge）
+
+backends:
+  # ---------- 离线冒烟（默认启用，无网络依赖） ----------
+  - name: mock-deterministic
+    desc: 规则 Mock Judge（确定性，CI/冒烟用）
+    judge: { backend: mock }
+
+  # ---------- 本地信创路径（Ollama，全离线，推荐首选） ----------
+  - name: qwen-ollama-local
+    desc: 本地 Qwen2.5-14B 裁判（信创开源模型，Ollama 拉起）
+    judge:
+      backend: api
+      api_base: http://localhost:11434/v1
+      model: qwen2.5:14b
+
+  - name: bge-ollama-local
+    desc: 本地 BGE-M3 Embedding（信创开源向量模型，M2 SIS 用）
+    embedding:
+      backend: api
+      api_base: http://localhost:11434/v1
+      model: bge-m3
+
+  # ---------- 云端国产 API 路径（OpenAI 兼容模式） ----------
+  # 阿里百炼 DashScope 兼容模式：模型名如 qwen-plus / qwen-max / text-embedding-v3
+  - name: qwen-dashscope-cloud
+    desc: 阿里云百炼 Qwen（OpenAI 兼容模式）
+    judge:
+      backend: api
+      api_base: https://dashscope.aliyuncs.com/compatible-mode/v1
+      model: qwen-plus
+      api_key_env: DASHSCOPE_API_KEY
+    embedding:
+      backend: api
+      api_base: https://dashscope.aliyuncs.com/compatible-mode/v1
+      model: text-embedding-v3
+      api_key_env: DASHSCOPE_API_KEY
+
+  # 智谱 GLM：模型名如 glm-4-plus / glm-4-flash（flash 免费）
+  - name: glm-zhipu-cloud
+    desc: 智谱 GLM（OpenAI 兼容模式）
+    judge:
+      backend: api
+      api_base: https://open.bigmodel.cn/api/paas/v4
+      model: glm-4-flash
+      api_key_env: ZHIPU_API_KEY
+
+  # DeepSeek：模型名如 deepseek-chat
+  - name: deepseek-cloud
+    desc: DeepSeek（OpenAI 兼容模式）
+    judge:
+      backend: api
+      api_base: https://api.deepseek.com/v1
+      model: deepseek-chat
+      api_key_env: DEEPSEEK_API_KEY
+
+  # 硅基流动 SiliconFlow：聚合托管 Qwen/GLM/DeepSeek + BGE，一个 Key 全家桶
+  - name: siliconflow-cloud
+    desc: SiliconFlow 托管 Qwen + BGE（OpenAI 兼容模式）
+    judge:
+      backend: api
+      api_base: https://api.siliconflow.cn/v1
+      model: Qwen/Qwen2.5-72B-Instruct
+      api_key_env: SILICONFLOW_API_KEY
+    embedding:
+      backend: api
+      api_base: https://api.siliconflow.cn/v1
+      model: BAAI/bge-m3
+      api_key_env: SILICONFLOW_API_KEY
+
+  # ---------- 本地 Xinference（信创私有化部署形态，按需启用） ----------
+  - name: bge-xinference
+    desc: Xinference 私有化 BGE-large-zh（需本地服务）
+    enabled: false
+    embedding:
+      backend: api
+      api_base: http://localhost:9997/v1
+      model: bge-large-zh
